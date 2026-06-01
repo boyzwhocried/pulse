@@ -1,22 +1,50 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import type { DerivedStatus } from "@/lib/types";
 
-const COLOR: Record<DerivedStatus, string> = {
-  up: "bg-emerald-400",
-  stale: "bg-amber-400",
-  down: "bg-rose-500",
-  error: "bg-rose-500",
-  unknown: "bg-zinc-500",
-};
-
-export function StatusDot({ status }: { status: DerivedStatus }) {
+// Status readout: a corner tick glyph + the status WORD + age.
+// The word is real text, so status never depends on colour alone (a11y).
+export function StatusReadout({
+  status,
+  word,
+  age,
+}: {
+  status: DerivedStatus;
+  word: string;
+  age: string;
+}) {
   return (
-    <span className="relative inline-flex h-3 w-3">
-      {status === "up" && (
-        <span
-          className={`absolute inline-flex h-full w-full animate-ping rounded-full ${COLOR[status]} opacity-60`}
-        />
-      )}
-      <span className={`relative inline-flex h-3 w-3 rounded-full ${COLOR[status]}`} />
-    </span>
+    <div className={`readout r-${status}`}>
+      <span className="tick" aria-hidden="true" />
+      <span className="word">{word}</span>
+      <span className="age">{age}</span>
+    </div>
+  );
+}
+
+function jakartaTime(d: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(d);
+}
+
+// Live wall clock, pinned to Asia/Jakarta so the "WIB" label is truthful for
+// any viewer. Seeded with the server-render time to avoid a hydration mismatch,
+// then ticks once mounted.
+export function LiveClock({ initial }: { initial: string }) {
+  const [t, setT] = useState(initial);
+  useEffect(() => {
+    const tick = () => setT(jakartaTime(new Date()));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span suppressHydrationWarning>{t}</span>
   );
 }

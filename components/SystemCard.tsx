@@ -1,38 +1,56 @@
-import type { SystemStatus } from "@/lib/types";
-import { StatusDot } from "./StatusDot";
+import type { SystemStatus, DerivedStatus } from "@/lib/types";
+import { StatusReadout } from "./StatusDot";
+
+const WORD: Record<DerivedStatus, string> = {
+  up: "UP",
+  stale: "STALE",
+  down: "DOWN",
+  error: "ERR",
+  unknown: "IDLE",
+};
 
 function ageLabel(s: number | null): string {
   if (s == null) return "never";
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.round(s / 60)}m ago`;
-  return `${Math.round(s / 3600)}h ago`;
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.round(s / 60)}m`;
+  return `${Math.round(s / 3600)}h`;
 }
 
-export function SystemCard({ status }: { status: SystemStatus }) {
+function metricValue(v: unknown): string {
+  if (v == null) return "-";
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+
+// One channel row. Renders only data the heartbeat actually carries; no
+// fabricated values, no faked sparkline.
+export function SystemCard({ status, index }: { status: SystemStatus; index: number }) {
   const { system, latest, derived, ageSeconds } = status;
-  const metrics = (latest?.metrics ?? {}) as Record<string, unknown>;
+  const metrics = Object.entries((latest?.metrics ?? {}) as Record<string, unknown>).slice(0, 4);
+  const channel = `CH.${String(index).padStart(2, "0")}`;
+
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 backdrop-blur transition hover:border-zinc-700">
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-zinc-100">{system.name}</h2>
-        <StatusDot status={derived} />
+    <li className="chan">
+      <span className="chan-no">{channel}</span>
+      <div className="chan-id">
+        <span className="chan-name">{system.name}</span>
+        <span className="chan-meta">
+          {system.mode.toUpperCase()}
+          {latest?.version ? ` · v${latest.version}` : ""}
+        </span>
       </div>
-      <p className="mt-1 text-xs uppercase tracking-wide text-zinc-500">
-        {derived} · {system.mode} · {ageLabel(ageSeconds)}
-      </p>
-      {latest?.version && <p className="mt-2 text-xs text-zinc-400">v{latest.version}</p>}
-      {Object.keys(metrics).length > 0 && (
-        <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-          {Object.entries(metrics)
-            .slice(0, 4)
-            .map(([k, v]) => (
-              <div key={k} className="rounded-lg bg-zinc-800/50 px-3 py-2">
-                <dt className="text-[10px] uppercase text-zinc-500">{k}</dt>
-                <dd className="text-zinc-200">{String(v)}</dd>
-              </div>
-            ))}
-        </dl>
-      )}
-    </div>
+      <div className="chan-signal">
+        {metrics.length > 0 ? (
+          metrics.map(([k, v]) => (
+            <span key={k}>
+              <b>{k}</b> {metricValue(v)}
+            </span>
+          ))
+        ) : (
+          <span className="chan-empty">no metrics</span>
+        )}
+      </div>
+      <StatusReadout status={derived} word={WORD[derived]} age={ageLabel(ageSeconds)} />
+    </li>
   );
 }
