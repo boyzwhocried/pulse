@@ -7,8 +7,9 @@
 --
 -- SECRET HANDLING (public repo): the bearer token is NOT in this file. It lives
 -- in Supabase Vault under the name 'pulse_cron_secret' and equals the Vercel
--- CRON_SECRET that also gates /api/cron/briefing. Create it once, out of band:
---   select vault.create_secret('<CRON_SECRET value>', 'pulse_cron_secret');
+-- env var PULSE_POLL_SECRET that the /api/cron/poll route validates against.
+-- Create it once, out of band:
+--   select vault.create_secret('<PULSE_POLL_SECRET value>', 'pulse_cron_secret');
 
 create extension if not exists pg_cron;
 create extension if not exists pg_net;

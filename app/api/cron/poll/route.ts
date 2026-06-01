@@ -12,12 +12,14 @@ const DELETE_CHUNK = 500;
 
 /**
  * Off-request-path poller. A pg_cron + pg_net job hits this every 5 minutes
- * (bearer-gated by CRON_SECRET). It polls pull systems, writes their heartbeats,
- * and prunes the table to the retention window. The dashboard never writes.
+ * with a bearer token (PULSE_POLL_SECRET, falling back to CRON_SECRET). It polls
+ * pull systems, writes their heartbeats, and prunes the table to the retention
+ * window. The dashboard never writes.
  */
 export async function GET(req: NextRequest) {
   const auth = req.headers.get("authorization") ?? "";
-  if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  const expected = process.env.PULSE_POLL_SECRET ?? process.env.CRON_SECRET;
+  if (!expected || auth !== `Bearer ${expected}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
