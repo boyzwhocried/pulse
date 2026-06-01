@@ -1,13 +1,6 @@
-import type { SystemStatus, DerivedStatus } from "@/lib/types";
+import type { SystemStatus } from "@/lib/types";
+import { statusWord } from "@/lib/display";
 import { StatusReadout } from "./StatusDot";
-
-const WORD: Record<DerivedStatus, string> = {
-  up: "UP",
-  stale: "STALE",
-  down: "DOWN",
-  error: "ERR",
-  unknown: "IDLE",
-};
 
 function ageLabel(s: number | null): string {
   if (s == null) return "never";
@@ -50,7 +43,7 @@ export function SystemCard({ status, index }: { status: SystemStatus; index: num
           <span className="chan-empty">no metrics</span>
         )}
       </div>
-      <StatusReadout status={derived} word={WORD[derived]} age={ageLabel(ageSeconds)} />
+      <StatusReadout status={derived} word={statusWord(derived)} age={ageLabel(ageSeconds)} />
     </li>
   );
 }

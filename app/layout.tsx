@@ -17,8 +17,14 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://pulse-one-taupe.vercel.app"),
   title: "Pulse",
   description: "Mission control. One heartbeat per system.",
+  openGraph: {
+    title: "Pulse",
+    description: "Mission control. One heartbeat per system.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

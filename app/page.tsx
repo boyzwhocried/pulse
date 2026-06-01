@@ -1,7 +1,7 @@
 import { getSystemsWithStatus } from "@/lib/systems";
+import { selfStatus } from "@/lib/display";
 import { SystemCard } from "@/components/SystemCard";
 import { LiveClock } from "@/components/StatusDot";
-import type { DerivedStatus, SystemStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -20,16 +20,6 @@ function jakartaClock(d: Date): string {
     second: "2-digit",
     hour12: false,
   }).format(d);
-}
-
-// The scope is CH0 . SYS.SELF: it reflects Pulse's OWN heartbeat, matched from
-// the fetched data. It never reacts to other systems (that would be dishonest);
-// if self cannot be identified it stays grey and flat, never a faked beat.
-function selfStatus(systems: SystemStatus[]): DerivedStatus {
-  const self = systems.find(
-    (s) => s.system.id.toLowerCase() === "pulse" || s.system.name.toLowerCase() === "pulse"
-  );
-  return self?.derived ?? "unknown";
 }
 
 export default async function Dashboard() {

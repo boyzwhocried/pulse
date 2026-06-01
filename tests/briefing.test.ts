@@ -3,7 +3,7 @@ import { buildBriefingInput } from "@/lib/briefing";
 import type { SystemStatus } from "@/lib/types";
 
 const mk = (id: string, derived: SystemStatus["derived"]): SystemStatus => ({
-  system: { id, name: id, mode: "push", health_url: null, stale_after_seconds: 900 },
+  system: { id, name: id, mode: "push", kind: "site", health_url: null, stale_after_seconds: 900 },
   latest:
     derived === "unknown"
       ? null

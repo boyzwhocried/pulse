@@ -4,7 +4,7 @@ import type { SystemRow } from "@/lib/types";
 import type { NormalizedHeartbeat } from "@/lib/poll";
 
 function sys(partial: Partial<SystemRow> & { id: string }): SystemRow {
-  return { name: partial.id, mode: "pull", health_url: `https://x/${partial.id}`, stale_after_seconds: 900, ...partial };
+  return { name: partial.id, mode: "pull", kind: "site", health_url: `https://x/${partial.id}`, stale_after_seconds: 900, ...partial };
 }
 
 /** Build deps with recording fakes; override pieces per test. */

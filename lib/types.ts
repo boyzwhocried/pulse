@@ -1,11 +1,14 @@
 export type Mode = "push" | "pull";
 export type ReportedStatus = "up" | "error";
 export type DerivedStatus = "up" | "stale" | "down" | "error" | "unknown";
+// self drives the CH0 scope; the rest categorize the channel rows.
+export type SystemKind = "self" | "bot" | "site" | "pipeline";
 
 export interface SystemRow {
   id: string;
   name: string;
   mode: Mode;
+  kind: SystemKind;
   health_url: string | null;
   stale_after_seconds: number;
 }
