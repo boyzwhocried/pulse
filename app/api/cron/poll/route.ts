@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { pollPullSystem, type NormalizedHeartbeat } from "@/lib/poll";
 import { runPollCycle } from "@/lib/poll-cycle";
+import { runSentinelCycle } from "@/lib/sentinel-cycle";
+import { getSystemsWithStatus } from "@/lib/systems";
+import { sendTelegram } from "@/lib/telegram";
+import type { AlertRow } from "@/lib/sentinel";
 import type { SystemRow } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -61,5 +65,34 @@ export async function GET(req: NextRequest) {
     now: () => new Date(),
   });
 
-  return NextResponse.json({ ok: true, ...result });
+  // Sentinel: detect up<->down transitions over ALL systems (pull failures show
+  // instantly as "error"; push deaths age into "down"). Reads pulse_latest fresh
+  // after the poll write above, alerts once per confirmed transition.
+  const sentinel = await runSentinelCycle({
+    loadStatuses: async () => {
+      const systems = await getSystemsWithStatus();
+      return systems.map((s) => ({ id: s.system.id, name: s.system.name, derived: s.derived }));
+    },
+    loadAlertStates: async () => {
+      const { data } = await supabase.from("pulse_alert_state").select("*");
+      return (data ?? []) as AlertRow[];
+    },
+    saveAlertStates: async (rows: AlertRow[]) => {
+      await supabase
+        .from("pulse_alert_state")
+        .upsert(
+          rows.map((r) => ({
+            system_id: r.system_id,
+            alert_state: r.alert_state,
+            last_health: r.last_health,
+            streak: r.streak,
+            updated_at: new Date().toISOString(),
+          })),
+          { onConflict: "system_id" }
+        );
+    },
+    sendAlert: (msg: string) => sendTelegram(msg),
+  });
+
+  return NextResponse.json({ ok: true, poll: result, sentinel });
 }
