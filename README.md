@@ -1,5 +1,11 @@
 # Pulse
 
+> **⚠️ ARCHIVED — superseded by the ST-1 watchdog, 2026-06.**
+> Monitoring moved to an off-substrate watchdog (healthchecks.io) with a
+> severity-routed alert channel + daily dead-man beat. Pulse ran its own
+> monitor inside the blast radius it watched (OB-25); that anti-pattern is
+> retired. This repo is kept read-only for portfolio reference and runs nothing.
+
 Personal mission control. One dashboard for every system I run (bots, sites,
 pipelines), plus a daily plain-language briefing pushed to Telegram.
 
